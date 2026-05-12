@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+readonly PROFILE="website"
+
+confirm() {
+    local response
+    read -r -p "$1 [y/N] " response
+    [[ "$response" =~ ^[Yy] ]]
+}
+
+if ! command -v brew >/dev/null; then
+    echo "Homebrew not installed. See https://brew.sh" >&2
+    exit 1
+fi
+
+if brew bundle check --no-upgrade >/dev/null 2>&1; then
+    echo "Brewfile already satisfied."
+else
+    echo "Brewfile dependencies are not satisfied."
+    confirm "Install via brew bundle?" || exit 1
+    brew bundle install --no-upgrade
+fi
+
+if colima status -p "$PROFILE" >/dev/null 2>&1; then
+    echo "Colima profile '$PROFILE' is already running."
+elif [[ -d "$HOME/.colima/$PROFILE" ]]; then
+    confirm "Colima profile '$PROFILE' exists but is stopped. Start it?" || exit 1
+    colima start -p "$PROFILE"
+else
+    echo "Colima profile '$PROFILE' will be created with:"
+    echo "  vm-type=vz  mount-type=virtiofs  cpu=4  memory=8GB  disk=100GB"
+    confirm "Create it?" || exit 1
+    colima start -p "$PROFILE" \
+        --vm-type vz \
+        --mount-type virtiofs \
+        --cpu 4 \
+        --memory 8 \
+        --disk 100
+fi

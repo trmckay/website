@@ -1,0 +1,23 @@
+services:
+  thumbsup:
+    image: ghcr.io/thumbsup/thumbsup
+    container_name: thumbsup-dev
+    volumes:
+      - ./config.json:/config.json:ro
+      - ./custom.less:/custom.less:ro
+      - ./input:/input:ro
+      - ./state/output:/output
+    command: thumbsup --config /config.json
+  caddy:
+    image: caddy:2-alpine
+    container_name: caddy-dev
+    command: caddy run --config /etc/caddy/Caddyfile --watch
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./Caddyfile.dev:/etc/caddy/Caddyfile:ro
+      - ./state/output:/srv:ro
+    depends_on:
+      thumbsup:
+        condition: service_completed_successfully
+    restart: unless-stopped

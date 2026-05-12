@@ -1,0 +1,6 @@
+:8080 {
+    file_server {
+        root /srv
+        browse
+    }
+}

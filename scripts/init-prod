@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+confirm() {
+    local response
+    read -r -p "$1 [y/N] " response
+    [[ "$response" =~ ^[Yy] ]]
+}
+
+for tool in docker-compose exiftool; do
+    if ! command -v "$tool" >/dev/null; then
+        echo "Missing required tool: $tool" >&2
+        exit 1
+    fi
+done
+
+if [[ -f .env ]] && grep -q '^CLOUDFLARE_API_TOKEN=' .env; then
+    echo "CLOUDFLARE_API_TOKEN already set in .env."
+else
+    echo "CLOUDFLARE_API_TOKEN is required for Caddy to obtain TLS certs."
+    read -r -s -p "Paste Cloudflare API token: " token
+    echo
+    if [[ -z "$token" ]]; then
+        echo "Empty token; aborting." >&2
+        exit 1
+    fi
+    confirm "Write CLOUDFLARE_API_TOKEN to .env?" || exit 1
+    if [[ -f .env ]]; then
+        grep -v '^CLOUDFLARE_API_TOKEN=' .env > .env.tmp || true
+        mv .env.tmp .env
+    fi
+    echo "CLOUDFLARE_API_TOKEN=$token" >> .env
+    chmod 600 .env
+fi

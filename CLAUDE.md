@@ -1,0 +1,17 @@
+# CLAUDE.md
+
+Static photo gallery for https://tmckay.com. thumbsup generates the site; Caddy serves it. See `README.md` for full architecture, dev/prod/deploy flows, and editing notes.
+
+## Quick map
+
+- `docker-compose.yml`, `Dockerfile`, `Caddyfile` — prod stack (custom Caddy build, Cloudflare DNS-01 TLS, host networking).
+- `docker-compose.dev.yml`, `Caddyfile.dev` — dev stack (stock `caddy:2-alpine`, plain HTTP on `:8080`).
+- `config.json`, `custom.less` — thumbsup config and LESS overrides; both consumed by either stack.
+- `./scripts/init-dev` — interactive macOS dev setup (Brewfile + Colima profile). Run once per machine; re-run to start a stopped profile.
+- `./scripts/init-prod` — interactive prod setup (tool check, prompt for `CLOUDFLARE_API_TOKEN`, write `.env`). Run once per host.
+- `./scripts/serve` — dev entrypoint; assumes Colima is running.
+- `./scripts/regenerate` — in-place prod rebuild (on the host).
+- `./scripts/deploy <host>:<path>` — ship HEAD + `input/` to remote and run the prod flow there.
+- `./state/` and `./input/` are gitignored.
+
+For commands, flags, and the deploy mechanics, see the corresponding sections in `README.md`.

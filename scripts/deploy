@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+if [[ $# -ne 1 || "$1" != *:* ]]; then
+    echo "usage: $0 <host>:<path>" >&2
+    echo "  e.g. $0 public:website" >&2
+    exit 1
+fi
+
+readonly DEST="$1"
+readonly HOST="${DEST%%:*}"
+readonly DEST_PATH="${DEST#*:}"
+
+echo "ensuring $DEST"
+ssh "$HOST" "mkdir -p $DEST_PATH"
+
+echo "syncing HEAD ($(git rev-parse --short HEAD))"
+git archive --format=tar HEAD | ssh "$HOST" "tar -x -C $DEST_PATH"
+
+echo "syncing input/"
+rsync -a --delete input/ "$HOST:$DEST_PATH/input/"
+
+echo "regenerating + restarting"
+ssh "$HOST" bash -s "$DEST_PATH" <<'REMOTE'
+set -euo pipefail
+cd "$1"
+docker-compose down
+(cd input && exiftool '-FileName<${CreateDate}.%e' -d %Y-%m-%d_%H-%M-%S *.jpeg)
+docker-compose up -d
+REMOTE
+
+echo "deployed"

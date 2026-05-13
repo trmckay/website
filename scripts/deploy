@@ -30,6 +30,8 @@ cd "$1"
 docker-compose down
 (cd site/gallery/input && exiftool '-FileName<${CreateDate}.%e' -d %Y-%m-%d_%H-%M-%S *.jpeg)
 docker-compose up -d
+docker wait thumbsup >/dev/null
+./scripts/purge-cache
 REMOTE
 
 echo "deployed"

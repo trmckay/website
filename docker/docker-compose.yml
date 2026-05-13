@@ -1,15 +1,15 @@
-version: "3.7"
+name: website
 
 services:
   thumbsup:
     image: ghcr.io/thumbsup/thumbsup
     container_name: thumbsup
     volumes:
-      - ./site/gallery/config.json:/config.json:ro
-      - ./site/gallery/custom.less:/custom.less:ro
-      - ./style:/style:ro
-      - ./site/gallery/input:/input:ro
-      - ./state/output:/output
+      - ../site/gallery/config.json:/config.json:ro
+      - ../site/gallery/custom.less:/custom.less:ro
+      - ../style:/style:ro
+      - ../site/gallery/input:/input:ro
+      - ../state/output:/output
     command: thumbsup --config /config.json
   caddy:
     build: "."
@@ -20,9 +20,9 @@ services:
     network_mode: host
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - ./state/caddy:/data
-      - ./state/output:/srv
+      - ../caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../state/caddy:/data
+      - ../state/output:/srv
     depends_on:
       - thumbsup
     restart: unless-stopped

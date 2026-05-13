@@ -27,9 +27,9 @@ echo "regenerating + restarting"
 ssh "$HOST" bash -s "$DEST_PATH" <<'REMOTE'
 set -euo pipefail
 cd "$1"
-docker-compose down
+docker-compose -f docker/docker-compose.yml down
 (cd site/gallery/input && exiftool '-FileName<${CreateDate}.%e' -d %Y-%m-%d_%H-%M-%S *.jpeg)
-docker-compose up -d
+docker-compose -f docker/docker-compose.yml up -d
 docker wait thumbsup >/dev/null
 ./scripts/purge-cache
 REMOTE

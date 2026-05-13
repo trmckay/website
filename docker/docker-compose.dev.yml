@@ -1,13 +1,15 @@
+name: website
+
 services:
   thumbsup:
     image: ghcr.io/thumbsup/thumbsup
     container_name: thumbsup-dev
     volumes:
-      - ./site/gallery/config.json:/config.json:ro
-      - ./site/gallery/custom.less:/custom.less:ro
-      - ./style:/style:ro
-      - ./site/gallery/input:/input:ro
-      - ./state/output:/output
+      - ../site/gallery/config.json:/config.json:ro
+      - ../site/gallery/custom.less:/custom.less:ro
+      - ../style:/style:ro
+      - ../site/gallery/input:/input:ro
+      - ../state/output:/output
     command: thumbsup --config /config.json
   caddy:
     image: caddy:2-alpine
@@ -16,8 +18,8 @@ services:
     ports:
       - "8080:8080"
     volumes:
-      - ./Caddyfile.dev:/etc/caddy/Caddyfile:ro
-      - ./state/output:/srv:ro
+      - ../caddy/Caddyfile.dev:/etc/caddy/Caddyfile:ro
+      - ../state/output:/srv:ro
     depends_on:
       thumbsup:
         condition: service_completed_successfully

@@ -2,7 +2,8 @@
 
 - `site/<section>/` — content per section (currently just `gallery/`).
 - `style/` — shared design tokens (`tokens.css`) and chrome (`chrome.css`), inlined by each section's stylesheet.
-- `Caddyfile{,.dev}`, `Dockerfile`, `docker-compose{,.dev}.yml` — serving stack.
+- `caddy/Caddyfile{,.dev}` — Caddy configs (prod with Cloudflare DNS-01 TLS; dev plain HTTP).
+- `docker/Dockerfile`, `docker/docker-compose{,.dev}.yml` — custom Caddy image + the prod/dev compose stacks.
 - `scripts/` — `init-dev`, `init-prod`, `serve`, `regenerate`, `deploy`, `purge-cache`.
 - `state/` and any `input/` directory are gitignored.
 
@@ -15,7 +16,7 @@
 ./scripts/serve down
 ```
 
-`Caddyfile.dev` auto-reloads; gallery edits need a thumbsup re-run.
+`caddy/Caddyfile.dev` auto-reloads; gallery edits need a thumbsup re-run.
 
 ## Deploy
 
@@ -30,4 +31,4 @@ Ships HEAD (`git archive | ssh tar -x`), rsyncs `site/gallery/input/`, then on t
 - Photos: drop into `site/gallery/input/`.
 - Gallery options / appearance: `site/gallery/config.json` and `site/gallery/custom.less`.
 - Site-wide design: `style/tokens.css` and `style/chrome.css`.
-- TLS / redirects: `Caddyfile`.
+- TLS / redirects: `caddy/Caddyfile`.

@@ -1,0 +1,26 @@
+@import (inline) "style/tokens.css";
+@import (inline) "style/chrome.css";
+
+.breadcrumbs {
+  display: none;
+}
+
+h1::after {
+  content: "Trevor McKay";
+  display: block;
+  font-size: 1rem;
+  font-weight: normal;
+  color: var(--fg-muted);
+  margin-top: 0.3em;
+}
+
+nav.pagination,
+nav.pagination a,
+#zip {
+  color: var(--fg-muted);
+}
+
+#zip a {
+  color: var(--accent);
+  text-decoration: underline;
+}

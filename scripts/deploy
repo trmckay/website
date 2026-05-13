@@ -19,15 +19,16 @@ ssh "$HOST" "mkdir -p $DEST_PATH"
 echo "syncing HEAD ($(git rev-parse --short HEAD))"
 git archive --format=tar HEAD | ssh "$HOST" "tar -x -C $DEST_PATH"
 
-echo "syncing input/"
-rsync -a --delete input/ "$HOST:$DEST_PATH/input/"
+echo "syncing site/gallery/input/"
+ssh "$HOST" "mkdir -p $DEST_PATH/site/gallery"
+rsync -a --delete site/gallery/input/ "$HOST:$DEST_PATH/site/gallery/input/"
 
 echo "regenerating + restarting"
 ssh "$HOST" bash -s "$DEST_PATH" <<'REMOTE'
 set -euo pipefail
 cd "$1"
 docker-compose down
-(cd input && exiftool '-FileName<${CreateDate}.%e' -d %Y-%m-%d_%H-%M-%S *.jpeg)
+(cd site/gallery/input && exiftool '-FileName<${CreateDate}.%e' -d %Y-%m-%d_%H-%M-%S *.jpeg)
 docker-compose up -d
 REMOTE
 

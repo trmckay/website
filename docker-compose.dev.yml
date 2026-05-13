@@ -3,9 +3,10 @@ services:
     image: ghcr.io/thumbsup/thumbsup
     container_name: thumbsup-dev
     volumes:
-      - ./config.json:/config.json:ro
-      - ./custom.less:/custom.less:ro
-      - ./input:/input:ro
+      - ./site/gallery/config.json:/config.json:ro
+      - ./site/gallery/custom.less:/custom.less:ro
+      - ./style:/style:ro
+      - ./site/gallery/input:/input:ro
       - ./state/output:/output
     command: thumbsup --config /config.json
   caddy:

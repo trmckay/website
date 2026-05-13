@@ -1,0 +1,9 @@
+:root {
+  --bg: #152528;
+  --bg-soft: #1d2a2f;
+  --fg: #e6eaea;
+  --fg-muted: #aeb5b4;
+  --accent: #a1cdd8;
+  --border: #254145;
+  --font-body: 'Open Sans', sans-serif;
+}

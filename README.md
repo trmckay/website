@@ -4,7 +4,7 @@ Source code for my website https://tmckay.com — a static photo gallery generat
 
 Two containers orchestrated by `docker-compose.yml`:
 
-- **thumbsup**: reads photos/videos from `./input` (gitignored) and writes a static site to `./state/output` using `config.json` + `custom.less`. Runs once per `up`, then exits.
+- **thumbsup**: reads photos/videos from `./site/gallery/input/` (gitignored) and writes a static site to `./state/output` using `site/gallery/config.json` + `site/gallery/custom.less` (which inlines `style/tokens.css` and `style/chrome.css`). Runs once per `up`, then exits.
 - **caddy**: custom build (see `Dockerfile`) of Caddy with the `caddy-docker-proxy` and `caddy-dns/cloudflare` plugins. Serves `./state/output` as `/srv`, terminates TLS via Cloudflare DNS challenge (needs `CLOUDFLARE_API_TOKEN`), and redirects `www` → apex. Uses host networking.
 
 State lives entirely under `./state/` (gitignored): `state/output/` is the generated gallery, `state/caddy/` is Caddy's data dir (certs, etc.).
@@ -20,7 +20,7 @@ First-time setup: `./scripts/init-dev`. Interactively confirms `brew bundle inst
 ```
 ./scripts/serve                     # up (foreground, streams logs)
 ./scripts/serve -d                  # up -d (detached, prints localhost URL)
-./scripts/serve up thumbsup         # rebuild gallery after editing config.json / custom.less / input
+./scripts/serve up thumbsup         # rebuild gallery after editing site/gallery/* or style/*
 ./scripts/serve logs -f caddy
 ./scripts/serve down
 colima stop -p website      # shut down the VM
@@ -53,13 +53,13 @@ Ships HEAD to `<host>:<path>` and runs the prod `regenerate` flow on the remote.
 Mechanics:
 
 1. `git archive --format=tar HEAD | ssh <host> "tar -x -C <path>"` — pipes a tar stream of exactly the files tracked at HEAD across the SSH connection. Uncommitted changes, untracked files, and gitignored paths (including `.git/`) are excluded. No temp files; nothing hits disk in between.
-2. `rsync -a --delete input/ <host>:<path>/input/` — `input/` is gitignored, so it's shipped separately. `--delete` removes remote files no longer present locally.
+2. `rsync -a --delete site/gallery/input/ <host>:<path>/site/gallery/input/` — `input/` is gitignored, so it's shipped separately. `--delete` removes remote files no longer present locally.
 3. SSH and run `docker-compose down` → `exiftool` rename → `docker-compose up -d` (mirrors `./scripts/regenerate`, inlined because the remote has no `.git/`).
 
 Uncommitted local changes are not deployed; commit first.
 
 ## Editing notes
 
-- Gallery appearance: `config.json` (thumbsup options — theme is `flow`) and `custom.less` (LESS overrides loaded via `theme-style`).
+- Gallery appearance: `site/gallery/config.json` (thumbsup options — theme is `flow`) and `site/gallery/custom.less` (LESS overrides loaded via `theme-style`). Site-wide design tokens and chrome live in `style/` and are `@import (inline)`-ed by `custom.less`.
 - Serving / TLS / redirects: `Caddyfile`.
 - Adding Caddy plugins: edit the `xcaddy build` line in `Dockerfile` and rebuild the `caddy` service.

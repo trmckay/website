@@ -1,7 +1,7 @@
 {
     "input": "/input",
     "output": "/output",
-    "title": "Trevor McKay",
+    "title": "Photo gallery",
     "home-album-name": "photos",
     "footer": "<center><br><p>© Trevor McKay, 2024</p><br><p><a href=https://creativecommons.org/licenses/by/4.0/>CC 4.0 Attribution</a></p>",
     "thumb-size": 200,

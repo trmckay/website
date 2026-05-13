@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Static photo gallery for https://tmckay.com. thumbsup generates the site; Caddy serves it. See `README.md` for full architecture, dev/prod/deploy flows, and editing notes.
+Static photo gallery for https://tmckay.com. thumbsup generates the site; Caddy serves it. See `DEVELOPMENT.md` for layout, dev/deploy flows, and editing notes. `README.md` is public-facing only.
 
 ## Quick map
 

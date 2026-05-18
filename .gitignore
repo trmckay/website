@@ -1,3 +1,4 @@
 state
 input
 .env
+.DS_Store

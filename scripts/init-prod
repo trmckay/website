@@ -9,12 +9,17 @@ confirm() {
     [[ "$response" =~ ^[Yy] ]]
 }
 
-for tool in docker-compose exiftool; do
+for tool in docker exiftool; do
     if ! command -v "$tool" >/dev/null; then
         echo "Missing required tool: $tool" >&2
         exit 1
     fi
 done
+
+if ! docker compose version >/dev/null 2>&1; then
+    echo "Missing required tool: docker compose (v2 plugin)" >&2
+    exit 1
+fi
 
 if [[ -f .env ]] && grep -q '^CLOUDFLARE_API_TOKEN=' .env; then
     echo "CLOUDFLARE_API_TOKEN already set in .env."

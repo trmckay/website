@@ -38,6 +38,17 @@ else
     brew_bundle | brew bundle install --no-upgrade --file=-
 fi
 
+if ! docker compose version >/dev/null 2>&1; then
+    plugin_dir="$HOME/.docker/cli-plugins"
+    plugin_link="$plugin_dir/docker-compose"
+    plugin_target="$(brew --prefix docker-compose)/bin/docker-compose"
+    echo "'docker compose' plugin not registered; will symlink:"
+    echo "  $plugin_link -> $plugin_target"
+    confirm "Create symlink?" || exit 1
+    mkdir -p "$plugin_dir"
+    ln -sfn "$plugin_target" "$plugin_link"
+fi
+
 if colima status -p "$PROFILE" >/dev/null 2>&1; then
     echo "Colima profile '$PROFILE' is already running."
 elif [[ -d "$HOME/.colima/$PROFILE" ]]; then

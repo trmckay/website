@@ -1,0 +1,16 @@
+{
+  "name": "website",
+  "private": true,
+  "scripts": {
+    "build": "mkdir -p state && thumbsup --config site/gallery/config.json --input site/gallery/input --output state/output --theme-style site/gallery/custom.less --database-file state/thumbsup.db",
+    "serve": "caddy file-server --root state/output --listen 127.0.0.1:8080 --browse"
+  },
+  "devDependencies": {
+    "thumbsup": "2.18.0"
+  },
+  "overrides": {
+    "thumbsup": {
+      "better-sqlite3": "12.11.1"
+    }
+  }
+}

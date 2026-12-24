@@ -1,4 +1,5 @@
 state
+node_modules/
 input
 .env
 .DS_Store

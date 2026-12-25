@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+
+case "$#:${1-}" in
+    0:|1:--dry-run) ;;
+    *) printf 'Usage: npm run publish:cloudflare [-- --dry-run]\n' >&2; exit 2 ;;
+esac
+
+npm run build:cloudflare
+wrangler deploy --config wrangler.www.jsonc "$@"
+exec wrangler deploy --config wrangler.jsonc "$@"

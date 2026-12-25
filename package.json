@@ -4,10 +4,12 @@
   "scripts": {
     "build": "mkdir -p state && thumbsup --config site/gallery/config.json --input site/gallery/input --output state/output --theme-style site/gallery/custom.less --database-file state/thumbsup.db",
     "serve": "caddy file-server --root state/output --listen 127.0.0.1:8080 --browse",
-    "build:cloudflare": "npm run build && node scripts/stage-cloudflare.mjs"
+    "build:cloudflare": "npm run build && node scripts/stage-cloudflare.mjs",
+    "publish:cloudflare": "sh scripts/publish-cloudflare"
   },
   "devDependencies": {
-    "thumbsup": "2.18.0"
+    "thumbsup": "2.18.0",
+    "wrangler": "4.177.0"
   },
   "overrides": {
     "thumbsup": {

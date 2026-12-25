@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "tmckay-gallery",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "https://tmckay.com/*", "zone_name": "tmckay.com" }
+  ],
+  "assets": {
+    "directory": "./state/cloudflare"
+  }
+}

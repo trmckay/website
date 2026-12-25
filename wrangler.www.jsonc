@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "tmckay-www-redirect",
+  "main": "site/www/redirect.mjs",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "www.tmckay.com/*", "zone_name": "tmckay.com" },
+    { "pattern": "http://tmckay.com/*", "zone_name": "tmckay.com" }
+  ]
+}

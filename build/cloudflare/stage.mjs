@@ -8,8 +8,8 @@ import {
 } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 
-const output = "state/output";
-const staging = "state/cloudflare";
+const output = "output/gallery";
+const staging = "output/cloudflare";
 const maxAssetBytes = 25 * 1024 * 1024;
 const originalDownloads = `media${sep}original${sep}`;
 
@@ -59,7 +59,7 @@ try {
     stageAsset(path);
   }
   if (!hasPhotoDownloads) {
-    throw new Error(`No photo downloads in ${output}. Check site/gallery/input/ before publishing.`);
+    throw new Error(`No photo downloads in ${output}. Build the gallery with at least one photo before publishing.`);
   }
 } catch (error) {
   rmSync(staging, { recursive: true, force: true });

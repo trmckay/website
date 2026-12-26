@@ -1,6 +1,6 @@
-state
+/input/
+/output/
 node_modules/
 .wrangler/
-input
 .env
 .DS_Store

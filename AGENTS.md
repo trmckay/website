@@ -5,17 +5,17 @@ See `DEVELOPMENT.md` for build and publish instructions.
 
 ## Quick map
 
-- `wrangler.jsonc`, `wrangler.www.jsonc` - Cloudflare gallery and redirect Workers.
-- `flake.nix`, `flake.lock` - native macOS dev tools. Enter with `nix develop`.
-- `site/gallery/` — thumbsup section: `config.json`, `custom.less`, and `input/` (photos source, gitignored).
-- `style/` — shared design tokens (`tokens.css`) and chrome (`chrome.css`); inlined by gallery's `custom.less` and intended to be reused by future site sections.
+- `site/gallery/` - Thumbsup settings and gallery-specific styles.
+- `site/style/` - shared design tokens and page chrome, inlined by the gallery stylesheet.
+- `input/gallery/` and `output/` - source photos and generated files. Git ignores both.
+- `flake.nix`, `flake.lock` - native macOS development tools. Enter with `nix develop`.
 - `npm ci` - install Thumbsup and Wrangler.
-- `build/` - shared gallery build, Cloudflare staging, and deployment logic.
+- `build/gallery.sh` - shared gallery build.
+- `build/cloudflare/` - Cloudflare staging, publishing, and Worker configs.
 - `scripts/` - commands that enter the Nix environment before calling build or publish tasks.
-- `./scripts/build` - rename source JPEGs by creation date and generate the site in `state/output/`.
+- `./scripts/build` - rename source JPEGs by creation date and generate the site in `output/gallery/`.
 - `npm run serve` - preview the built gallery at `http://127.0.0.1:8080`.
-- `./scripts/build-cloudflare` - run the shared build and stage the gallery in `state/cloudflare/`.
+- `./scripts/build-cloudflare` - run the shared build and stage the gallery in `output/cloudflare/`.
 - `./scripts/publish-cloudflare` - publish the staged gallery and redirects without rebuilding.
-- `./state/` and any `input/` directory are gitignored.
 
 For commands, flags, and the deploy mechanics, see the corresponding sections in `DEVELOPMENT.md`.

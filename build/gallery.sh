@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-input=site/gallery/input
+input=input/gallery
 thumbsup=./node_modules/.bin/thumbsup
 
 if [ ! -x "$thumbsup" ]; then
@@ -10,10 +10,10 @@ if [ ! -x "$thumbsup" ]; then
 fi
 
 exiftool '-FileName<${CreateDate}.%e' -d %Y-%m-%d_%H-%M-%S -ext jpg -ext jpeg "$input"
-mkdir -p state
+mkdir -p output
 exec "$thumbsup" \
   --config site/gallery/config.json \
   --input "$input" \
-  --output state/output \
+  --output output/gallery \
   --theme-style site/gallery/custom.less \
-  --database-file state/thumbsup.db
+  --database-file output/thumbsup.db

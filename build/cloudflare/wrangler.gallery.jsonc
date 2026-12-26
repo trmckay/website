@@ -1,5 +1,5 @@
 {
-  "$schema": "./node_modules/wrangler/config-schema.json",
+  "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "tmckay-gallery",
   "compatibility_date": "2026-12-17",
   "workers_dev": false,
@@ -8,6 +8,6 @@
     { "pattern": "https://tmckay.com/*", "zone_name": "tmckay.com" }
   ],
   "assets": {
-    "directory": "./state/cloudflare"
+    "directory": "../../output/cloudflare"
   }
 }

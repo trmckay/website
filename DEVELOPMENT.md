@@ -1,66 +1,48 @@
-## Layout
+# Development reference
 
-- `site/gallery/` - gallery settings and gallery-specific styles.
-- `site/style/` - shared design tokens and page chrome.
-- `input/gallery/` - source photos, ignored by Git.
-- `output/` - generated gallery for local preview and Cloudflare publishing. Git ignores this directory.
-- `.cache/` - Thumbsup database and log, and build status. Git ignores this directory.
-- `scripts/` - executable build and publish commands that enter the Nix environment.
-- `build/gallery.sh` - shared gallery build.
-- `build/cloudflare/` - asset size checks, publishing logic, Wrangler configs, and redirect Worker.
-- `flake.nix`, `flake.lock` - native tools for local development.
-- `package.json`, `package-lock.json` - build and preview tasks with pinned npm dependencies.
+## Commands
 
-## Build and preview on macOS
+The build requires an Apple Silicon Mac and Nix with flake support.
+Run these commands from the repository root.
 
-On an Apple Silicon Mac, install Nix with flake support and put the source photos in `input/gallery/`.
-From the repository root, run:
+| Command | Function |
+| --- | --- |
+| `nix develop -c npm ci` | Installs dependencies. Run again when `package-lock.json` changes. |
+| `./scripts/build` | Builds the gallery in `output/`. |
+| `nix develop -c npm run serve` | Serves `output/` at <http://127.0.0.1:8080>. |
+| `./scripts/publish` | Deploys the built gallery and redirect Worker without rebuilding. |
+| `./scripts/publish --dry-run` | Checks both Workers without deploying. |
 
-```sh
-nix develop -c npm ci
-./scripts/build
-nix develop -c npm run serve
-```
+## Build rules
 
-`./scripts/build` enters the Nix environment and calls the shared `npm run build` command.
-Open <http://127.0.0.1:8080>.
-After editing photos or styles, run `./scripts/build` again.
-If `package-lock.json` changes, run `nix develop -c npm ci` again.
-Stop the preview with Ctrl-C.
-
-Before generating the site in `output/`, the build renames top-level JPEG files in `input/gallery/` in place.
-It uses the EXIF `CreateDate` and the format `YYYY-MM-DD_HH-MM-SS`, keeping the original extension.
-Files without a creation date keep their names.
+The build renames top-level JPEGs in `input/gallery/` in place.
+It uses EXIF `CreateDate` and the format `YYYY-MM-DD_HH-MM-SS`.
+It keeps the file extension.
+Files without `CreateDate` keep their names.
 
 The build recompresses JPEG downloads over Cloudflare's 25 MiB limit without changing their URLs, dimensions, or source files.
-It fails if the gallery has no photo downloads or an asset still exceeds the limit.
+The build fails if there are no photo downloads or if an asset still exceeds the limit.
 
-Thumbsup keeps its database and log in `.cache/`, outside the site.
-The npm override pins a version of `better-sqlite3` that supports Node.js 22.
+## Cloudflare
 
-## Publish to Cloudflare
-
-Run the build from your Mac because the source photos are not in Git.
-Before publishing, keep the DNS records for both hostnames proxied through Cloudflare.
-Sign in to an account that can deploy Workers and manage Worker routes for `tmckay.com`.
+Publishing requires a successful build and proxied DNS records for `tmckay.com` and `www.tmckay.com`.
+The Cloudflare account needs permission to deploy Workers and manage routes.
 
 ```sh
-nix develop -c npm ci
 nix develop -c npx wrangler login --scopes account:read user:read zone:read workers:write workers_scripts:write workers_routes:write --use-keyring
-./scripts/build && ./scripts/publish
 ```
 
-`./scripts/publish` deploys the built gallery and redirect Worker without rebuilding.
-It requires a successful build.
-After building, run `./scripts/publish --dry-run` to check both Workers without deploying.
+Publishing does not change DNS records or enable `workers.dev` URLs.
 
-After publishing, check <https://tmckay.com/>, download a photo, and check that <https://www.tmckay.com/> redirects to the gallery.
-The Workers use routes, so publishing does not change the DNS records or publish a `workers.dev` URL.
+## Paths
 
-## Editing
+| Path | Contents |
+| --- | --- |
+| `input/gallery/` | Source photos. |
+| `site/gallery/` | Thumbsup settings and gallery styles. |
+| `site/style/` | Shared styles. |
+| `build/cloudflare/` | Wrangler configs, redirect Worker, and publish code. |
+| `output/` | The site for preview and publishing. |
+| `.cache/` | Build status, Thumbsup database, and logs. |
 
-- Photos: drop into `input/gallery/`.
-- Gallery settings and styles: `site/gallery/config.json` and `site/gallery/custom.less`.
-- Site-wide styles: `site/style/tokens.css` and `site/style/chrome.css`.
-- Cloudflare routes: `build/cloudflare/wrangler.gallery.jsonc` and `build/cloudflare/wrangler.redirect.jsonc`.
-- Cloudflare redirect: `build/cloudflare/redirect.mjs`.
+Git ignores `input/`, `output/`, and `.cache/`.

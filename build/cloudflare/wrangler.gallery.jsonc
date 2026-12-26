@@ -8,6 +8,6 @@
     { "pattern": "https://tmckay.com/*", "zone_name": "tmckay.com" }
   ],
   "assets": {
-    "directory": "../../output/cloudflare"
+    "directory": "../../output"
   }
 }

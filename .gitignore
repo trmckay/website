@@ -1,5 +1,6 @@
 /input/
 /output/
+/.cache/
 node_modules/
 .wrangler/
 .env

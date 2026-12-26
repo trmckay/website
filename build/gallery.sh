@@ -10,10 +10,10 @@ if [ ! -x "$thumbsup" ]; then
 fi
 
 exiftool '-FileName<${CreateDate}.%e' -d %Y-%m-%d_%H-%M-%S -ext jpg -ext jpeg "$input"
-mkdir -p output
+mkdir -p output .cache
 exec "$thumbsup" \
   --config site/gallery/config.json \
   --input "$input" \
-  --output output/gallery \
+  --output output \
   --theme-style site/gallery/custom.less \
-  --database-file output/thumbsup.db
+  --database-file .cache/thumbsup.db

@@ -3,10 +3,11 @@
 - `site/gallery/` - gallery settings and gallery-specific styles.
 - `site/style/` - shared design tokens and page chrome.
 - `input/gallery/` - source photos, ignored by Git.
-- `output/` - generated gallery, staged Cloudflare assets, and Thumbsup database and log. Git ignores this directory.
+- `output/` - generated gallery for local preview and Cloudflare publishing. Git ignores this directory.
+- `.cache/` - Thumbsup database and log, and build status. Git ignores this directory.
 - `scripts/` - executable build and publish commands that enter the Nix environment.
 - `build/gallery.sh` - shared gallery build.
-- `build/cloudflare/` - staging and publishing logic, Wrangler configs, and redirect Worker.
+- `build/cloudflare/` - asset size checks, publishing logic, Wrangler configs, and redirect Worker.
 - `flake.nix`, `flake.lock` - native tools for local development.
 - `package.json`, `package-lock.json` - build and preview tasks with pinned npm dependencies.
 
@@ -27,10 +28,14 @@ After editing photos or styles, run `./scripts/build` again.
 If `package-lock.json` changes, run `nix develop -c npm ci` again.
 Stop the preview with Ctrl-C.
 
-Before generating the site in `output/gallery/`, the build renames top-level JPEG files in `input/gallery/` in place.
+Before generating the site in `output/`, the build renames top-level JPEG files in `input/gallery/` in place.
 It uses the EXIF `CreateDate` and the format `YYYY-MM-DD_HH-MM-SS`, keeping the original extension.
 Files without a creation date keep their names.
-Thumbsup keeps its database and log in `output/`, outside the preview and publish directories.
+
+The build recompresses JPEG downloads over Cloudflare's 25 MiB limit without changing their URLs, dimensions, or source files.
+It fails if the gallery has no photo downloads or an asset still exceeds the limit.
+
+Thumbsup keeps its database and log in `.cache/`, outside the site.
 The npm override pins a version of `better-sqlite3` that supports Node.js 22.
 
 ## Publish to Cloudflare
@@ -42,15 +47,12 @@ Sign in to an account that can deploy Workers and manage Worker routes for `tmck
 ```sh
 nix develop -c npm ci
 nix develop -c npx wrangler login --scopes account:read user:read zone:read workers:write workers_scripts:write workers_routes:write --use-keyring
-./scripts/build-cloudflare && ./scripts/publish-cloudflare
+./scripts/build && ./scripts/publish
 ```
 
-`./scripts/build-cloudflare` runs the shared build and stages the site in `output/cloudflare/` without invoking Wrangler.
-Staging recompresses JPEG downloads over Cloudflare's 25 MiB limit without changing their URLs, dimensions, or source files.
-Staging stops if the gallery has no photo downloads or a file still exceeds the limit.
-
-`./scripts/publish-cloudflare` deploys the staged gallery and redirect Worker without rebuilding.
-After staging, run `./scripts/publish-cloudflare --dry-run` to check both Workers without deploying.
+`./scripts/publish` deploys the built gallery and redirect Worker without rebuilding.
+It requires a successful build.
+After building, run `./scripts/publish --dry-run` to check both Workers without deploying.
 
 After publishing, check <https://tmckay.com/>, download a photo, and check that <https://www.tmckay.com/> redirects to the gallery.
 The Workers use routes, so publishing does not change the DNS records or publish a `workers.dev` URL.

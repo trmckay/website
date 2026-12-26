@@ -2,9 +2,8 @@
   "name": "website",
   "private": true,
   "scripts": {
-    "build": "sh build/gallery.sh",
-    "serve": "python3 -m http.server --bind 127.0.0.1 --directory output/gallery 8080",
-    "build:cloudflare": "npm run build && node build/cloudflare/stage.mjs",
+    "build": "rm -f .cache/build-ready && sh build/gallery.sh && node build/cloudflare/prepare.mjs && touch .cache/build-ready",
+    "serve": "python3 -m http.server --bind 127.0.0.1 --directory output 8080",
     "publish:cloudflare": "sh build/cloudflare/publish.sh"
   },
   "devDependencies": {

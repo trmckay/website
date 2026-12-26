@@ -9,7 +9,8 @@ if [ ! -x "$thumbsup" ]; then
   exit 1
 fi
 
-exiftool '-FileName<${CreateDate}.%e' -d %Y-%m-%d_%H-%M-%S -ext jpg -ext jpeg "$input"
+exiftool -api 'NoWarning=^Error rebuilding maker notes \(may be corrupt\)$' \
+  '-FileName<${CreateDate}.%e' -d %Y-%m-%d_%H-%M-%S -ext jpg -ext jpeg "$input"
 mkdir -p output .cache
 exec "$thumbsup" \
   --config site/gallery/config.json \

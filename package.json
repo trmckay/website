@@ -2,10 +2,10 @@
   "name": "website",
   "private": true,
   "scripts": {
-    "build": "mkdir -p state && thumbsup --config site/gallery/config.json --input site/gallery/input --output state/output --theme-style site/gallery/custom.less --database-file state/thumbsup.db",
-    "serve": "caddy file-server --root state/output --listen 127.0.0.1:8080 --browse",
-    "build:cloudflare": "npm run build && node scripts/stage-cloudflare.mjs",
-    "publish:cloudflare": "sh scripts/publish-cloudflare"
+    "build": "sh build/gallery.sh",
+    "serve": "python3 -m http.server --bind 127.0.0.1 --directory state/output 8080",
+    "build:cloudflare": "npm run build && node build/stage-cloudflare.mjs",
+    "publish:cloudflare": "sh build/publish-cloudflare.sh"
   },
   "devDependencies": {
     "thumbsup": "2.18.0",

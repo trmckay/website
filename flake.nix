@@ -11,10 +11,10 @@
     {
       devShells.aarch64-darwin.default = pkgs.mkShellNoCC {
         packages = with pkgs; [
-          caddy
           exiftool
           graphicsmagick
           nodejs_22
+          python3
         ];
       };
     };
